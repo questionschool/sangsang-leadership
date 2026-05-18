@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radical Candor 소통 스타일 진단 — 상승 리더십 스터디</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#0a0e1a; min-height:100vh; }
+canvas#gc { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; }
+.overlay { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:2.5rem 1rem 5rem; }
+.logo-line { font-size:11px; font-weight:500; letter-spacing:0.2em; color:rgba(255,255,255,0.35); text-transform:uppercase; margin-bottom:0.3rem; text-align:center; }
+.subtitle { font-size:15px; color:rgba(255,255,255,0.55); margin-bottom:0.4rem; text-align:center; }
+.main-title { font-size:24px; font-weight:700; color:#fff; margin-bottom:0.4rem; text-align:center; line-height:1.3; }
+.main-subtitle { font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:2.2rem; text-align:center; font-style:italic; }
+.card { background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.14); border-radius:18px; padding:1.6rem; width:100%; max-width:520px; backdrop-filter:blur(16px); }
+.slabel { font-size:10px; font-weight:600; letter-spacing:0.14em; color:rgba(255,255,255,0.3); text-transform:uppercase; margin-bottom:0.7rem; }
+.team-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:1.3rem; }
+.team-btn { padding:14px 10px; border-radius:11px; border:1.5px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.7); cursor:pointer; font-family:inherit; transition:all 0.15s; text-align:center; }
+.team-btn .cn { display:block; font-size:15px; font-weight:600; margin-bottom:3px; }
+.team-btn .cy { display:block; font-size:11px; color:rgba(255,255,255,0.38); }
+.team-btn:hover { background:rgba(255,255,255,0.1); }
+.team-btn.sel { background:rgba(59,130,246,0.2); border-color:rgba(59,130,246,0.6); }
+.team-btn.sel .cn { color:#93c5fd; }
+.team-btn.sel .cy { color:rgba(147,197,253,0.65); }
+.notice-box { background:rgba(251,191,36,0.08); border:0.5px solid rgba(251,191,36,0.3); border-radius:10px; padding:0.9rem 1.1rem; margin-bottom:1.3rem; font-size:13px; color:rgba(251,191,36,0.9); line-height:1.6; }
+.name-row { display:flex; gap:8px; margin-bottom:1.3rem; }
+.name-input { flex:1; background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.18); border-radius:9px; padding:11px 14px; font-size:14px; color:#fff; outline:none; font-family:inherit; }
+.name-input::placeholder { color:rgba(255,255,255,0.22); }
+.name-input:focus { border-color:rgba(100,180,255,0.5); }
+.start-btn { padding:11px 20px; background:rgba(59,130,246,0.32); border:1px solid rgba(59,130,246,0.6); border-radius:9px; color:#fff; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; transition:all 0.15s; white-space:nowrap; }
+.start-btn:hover { background:rgba(59,130,246,0.48); }
+.start-btn:disabled { opacity:0.3; cursor:not-allowed; }
+.ubadge { display:flex; align-items:center; gap:10px; background:rgba(59,130,246,0.1); border:0.5px solid rgba(59,130,246,0.28); border-radius:11px; padding:10px 14px; margin-bottom:1.3rem; }
+.avatar { width:34px; height:34px; border-radius:50%; background:rgba(59,130,246,0.25); border:0.5px solid rgba(59,130,246,0.45); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; color:#93c5fd; flex-shrink:0; }
+.binfo { flex:1; }
+.bname { font-size:14px; font-weight:600; color:#fff; }
+.bteam { font-size:12px; color:rgba(147,197,253,0.7); margin-top:1px; }
+.bchange { font-size:11px; color:rgba(255,255,255,0.22); cursor:pointer; text-decoration:underline; }
+.bchange:hover { color:rgba(255,255,255,0.5); }
+.qnav { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+.qprog { font-size:12px; color:rgba(255,255,255,0.38); }
+.nbtn { padding:6px 15px; border-radius:7px; border:0.5px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.62); font-size:13px; cursor:pointer; font-family:inherit; transition:all 0.15s; }
+.nbtn:disabled { opacity:0.22; cursor:not-allowed; }
+.nbtn:not(:disabled):hover { background:rgba(255,255,255,0.1); }
+.qbox { background:rgba(255,255,255,0.04); border:0.5px solid rgba(255,255,255,0.07); border-radius:11px; padding:1.1rem 1.3rem; margin-bottom:1.3rem; }
+.qnum { font-size:11px; color:rgba(100,180,255,0.82); font-weight:600; letter-spacing:0.1em; margin-bottom:7px; }
+.qmain { font-size:14px; color:rgba(255,255,255,0.9); line-height:1.6; }
+.opt-list { display:flex; flex-direction:column; gap:9px; margin-bottom:1.3rem; }
+.opt-btn { padding:13px 14px; border-radius:11px; border:1.5px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); cursor:pointer; font-family:inherit; transition:all 0.15s; text-align:left; display:flex; gap:12px; align-items:flex-start; }
+.opt-btn[disabled] { opacity:0.55; cursor:default; }
+.opt-pill { flex-shrink:0; width:24px; height:24px; border-radius:7px; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:rgba(255,255,255,0.6); }
+.opt-text { flex:1; font-size:13px; color:rgba(255,255,255,0.78); line-height:1.5; }
+.opt-btn:hover:not([disabled]) { background:rgba(255,255,255,0.1); }
+.opt-btn.sel { background:rgba(59,130,246,0.2); border-color:rgba(59,130,246,0.65); }
+.opt-btn.sel .opt-pill { background:rgba(59,130,246,0.35); color:#93c5fd; }
+.opt-btn.sel .opt-text { color:#93c5fd; }
+.sbtn { width:100%; padding:13px; background:rgba(59,130,246,0.3); border:1px solid rgba(59,130,246,0.58); border-radius:11px; color:#fff; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; transition:all 0.15s; }
+.sbtn:hover:not(:disabled) { background:rgba(59,130,246,0.48); }
+.sbtn:disabled { opacity:0.3; cursor:not-allowed; }
+.mychbox { background:rgba(59,130,246,0.08); border:0.5px solid rgba(59,130,246,0.25); border-radius:10px; padding:0.9rem 1.1rem; margin-top:1.3rem; display:none; }
+.myclabel { font-size:10px; font-weight:600; letter-spacing:0.12em; color:rgba(147,197,253,0.7); text-transform:uppercase; margin-bottom:6px; }
+.mycval { font-size:13px; color:#93c5fd; font-weight:600; line-height:1.5; }
+.rbox { background:rgba(255,255,255,0.04); border:0.5px solid rgba(255,255,255,0.08); border-radius:11px; padding:1.1rem 1.3rem; margin-top:0.8rem; display:none; }
+.rtitle { font-size:11px; font-weight:600; letter-spacing:0.1em; color:rgba(255,255,255,0.3); text-transform:uppercase; margin-bottom:0.9rem; display:flex; justify-content:space-between; align-items:center; }
+.rfbtn { font-size:12px; color:rgba(100,180,255,0.7); cursor:pointer; background:none; border:none; font-family:inherit; }
+.rfbtn:hover { color:#93c5fd; }
+.barrow { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.barlbl { font-size:11px; font-weight:600; width:90px; flex-shrink:0; color:rgba(255,255,255,0.65); }
+.bartrack { flex:1; height:8px; border-radius:4px; background:rgba(255,255,255,0.07); overflow:hidden; }
+.barfill { height:100%; border-radius:4px; transition:width 0.5s; }
+.barpct { font-size:11px; color:rgba(255,255,255,0.45); width:65px; text-align:right; flex-shrink:0; }
+.okcheck { width:54px; height:54px; border-radius:50%; background:rgba(16,185,129,0.12); border:1.5px solid rgba(16,185,129,0.38); display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:24px; color:#6ee7b7; }
+.oktitle { font-size:17px; font-weight:600; color:#fff; margin-bottom:0.4rem; text-align:center; }
+.oksub { font-size:13px; color:rgba(255,255,255,0.42); margin-bottom:1.3rem; text-align:center; line-height:1.5; }
+.alink { font-size:12px; color:rgba(255,255,255,0.16); cursor:pointer; text-decoration:underline; }
+.alink:hover { color:rgba(255,255,255,0.42); }
+.apanel { display:none; width:100%; max-width:700px; margin-top:1.5rem; }
+.acard { background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.14); border-radius:18px; padding:1.6rem; backdrop-filter:blur(16px); }
+.aheader { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.3rem; }
+.atitle { font-size:16px; font-weight:600; color:#fff; }
+.pwrow { display:flex; gap:8px; margin-bottom:0.5rem; }
+.pwinput { flex:1; background:rgba(255,255,255,0.07); border:0.5px solid rgba(255,255,255,0.18); border-radius:9px; padding:10px 12px; font-size:14px; color:#fff; outline:none; font-family:inherit; }
+.pwinput::placeholder { color:rgba(255,255,255,0.22); }
+.pwbtn { padding:10px 16px; background:rgba(255,255,255,0.08); border:0.5px solid rgba(255,255,255,0.18); border-radius:9px; color:#fff; font-size:14px; cursor:pointer; font-family:inherit; }
+.pwerr { font-size:12px; color:rgba(239,110,110,0.88); display:none; margin-top:4px; }
+.tabrow { display:flex; gap:6px; margin-bottom:1rem; flex-wrap:wrap; }
+.tbtn { padding:6px 15px; border-radius:7px; border:0.5px solid rgba(255,255,255,0.12); background:transparent; color:rgba(255,255,255,0.38); font-size:13px; cursor:pointer; font-family:inherit; transition:all 0.15s; }
+.tbtn.act { background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.25); }
+.dtable { width:100%; border-collapse:collapse; font-family:inherit; font-size:13px; }
+.dtable th { font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.28); font-weight:600; padding:6px 8px; text-align:left; border-bottom:0.5px solid rgba(255,255,255,0.08); }
+.dtable td { padding:8px; color:rgba(255,255,255,0.78); border-bottom:0.5px solid rgba(255,255,255,0.05); vertical-align:top; }
+.badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+.b-rc { background:rgba(16,185,129,0.18); color:#6ee7b7; border:0.5px solid rgba(16,185,129,0.35); }
+.b-oa { background:rgba(59,130,246,0.18); color:#93c5fd; border:0.5px solid rgba(59,130,246,0.35); }
+.b-re { background:rgba(239,68,68,0.18); color:#fca5a5; border:0.5px solid rgba(239,68,68,0.35); }
+.b-mi { background:rgba(251,191,36,0.18); color:#fcd34d; border:0.5px solid rgba(251,191,36,0.35); }
+.cpill { display:inline-block; padding:1px 7px; border-radius:20px; font-size:11px; background:rgba(59,130,246,0.12); color:rgba(147,197,253,0.82); border:0.5px solid rgba(59,130,246,0.25); }
+.empty { text-align:center; padding:2.5rem; color:rgba(255,255,255,0.22); font-size:14px; }
+.quad-vis { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:380px; margin:0 auto 1rem; }
+.quad-cell { padding:14px 12px; border-radius:11px; border:0.5px solid rgba(255,255,255,0.1); text-align:center; }
+.quad-cell.act-rc { background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.55); box-shadow:0 0 0 1px rgba(16,185,129,0.3); }
+.quad-cell.act-oa { background:rgba(59,130,246,0.18); border-color:rgba(59,130,246,0.55); box-shadow:0 0 0 1px rgba(59,130,246,0.3); }
+.quad-cell.act-re { background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.55); box-shadow:0 0 0 1px rgba(239,68,68,0.3); }
+.quad-cell.act-mi { background:rgba(251,191,36,0.18); border-color:rgba(251,191,36,0.55); box-shadow:0 0 0 1px rgba(251,191,36,0.3); }
+.quad-cell .qcn { font-size:12px; font-weight:700; margin-bottom:4px; color:rgba(255,255,255,0.85); }
+.quad-cell .qcd { font-size:10px; color:rgba(255,255,255,0.45); }
+.quad-cell.act-rc .qcn { color:#6ee7b7; }
+.quad-cell.act-oa .qcn { color:#93c5fd; }
+.quad-cell.act-re .qcn { color:#fca5a5; }
+.quad-cell.act-mi .qcn { color:#fcd34d; }
+.result-info { padding:1.2rem 1.3rem; border-radius:11px; margin-bottom:1.3rem; }
+.result-info.r-rc { background:rgba(16,185,129,0.12); border:0.5px solid rgba(16,185,129,0.35); }
+.result-info.r-oa { background:rgba(59,130,246,0.12); border:0.5px solid rgba(59,130,246,0.35); }
+.result-info.r-re { background:rgba(239,68,68,0.12); border:0.5px solid rgba(239,68,68,0.35); }
+.result-info.r-mi { background:rgba(251,191,36,0.12); border:0.5px solid rgba(251,191,36,0.35); }
+.result-label { font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.5rem; }
+.r-rc .result-label { color:rgba(110,231,183,0.8); }
+.r-oa .result-label { color:rgba(147,197,253,0.8); }
+.r-re .result-label { color:rgba(252,165,165,0.85); }
+.r-mi .result-label { color:rgba(252,211,77,0.85); }
+.result-title { font-size:20px; font-weight:700; margin-bottom:0.8rem; line-height:1.3; }
+.r-rc .result-title { color:#6ee7b7; }
+.r-oa .result-title { color:#93c5fd; }
+.r-re .result-title { color:#fca5a5; }
+.r-mi .result-title { color:#fcd34d; }
+.result-desc { font-size:13px; line-height:1.7; color:rgba(255,255,255,0.7); }
+.score-bar { display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+.score-bar-lbl { font-size:12px; width:100px; flex-shrink:0; color:rgba(255,255,255,0.7); }
+.score-bar-track { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,0.07); overflow:hidden; }
+.score-bar-fill { height:100%; border-radius:4px; transition:width 0.6s; }
+.score-bar-val { font-size:11px; color:rgba(255,255,255,0.4); width:50px; text-align:right; flex-shrink:0; }
+.aggsec { padding:14px 0; border-bottom:0.5px solid rgba(255,255,255,0.06); }
+.agg-q-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.agg-q-num { font-size:11px; color:rgba(100,180,255,0.78); font-weight:600; width:36px; }
+.agg-q-lbl { font-size:13px; color:rgba(255,255,255,0.8); flex:1; }
+.agg-q-cnt { font-size:12px; color:rgba(255,255,255,0.3); }
+.loader { position:fixed; top:0; left:0; width:100%; height:100%; z-index:999; background:rgba(10,14,26,0.7); display:none; align-items:center; justify-content:center; }
+.spinner { width:36px; height:36px; border:3px solid rgba(255,255,255,0.1); border-top-color:#93c5fd; border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<canvas id="gc"></canvas>
+<div class="loader" id="loader"><div class="spinner"></div></div>
+
+<div class="overlay">
+  <div class="logo-line">상승 리더십 스터디 · 2026</div>
+  <div class="subtitle">실리콘밸리의 팀장들 · 1회차</div>
+  <div class="main-title">Radical Candor 소통 스타일 진단</div>
+  <div class="main-subtitle">완전한 솔직함의 4사분면 · 나는 어디에 머무는가</div>
+
+  <!-- 로그인 -->
+  <div class="card" id="loginCard">
+    <div class="slabel">팀 선택</div>
+    <div class="team-grid">
+      <button class="team-btn" id="t1" onclick="pickTeam('SOUL')"><span class="cn">SOUL팀</span><span class="cy">한지윤 팀장</span></button>
+      <button class="team-btn" id="t2" onclick="pickTeam('SELF')"><span class="cn">SELF팀</span><span class="cy">이승우 팀장</span></button>
+    </div>
+    <div class="slabel">이름 입력</div>
+    <div class="name-row">
+      <input class="name-input" id="nameIn" type="text" placeholder="성함 또는 학원명 (예: 박은별 또는 별내)" oninput="chkStart()" maxlength="20">
+      <button class="start-btn" id="startBtn" onclick="doStart()" disabled>시작 →</button>
+    </div>
+    <div class="notice-box">📌 코치의 안내에 따라 함께 진행합니다. 6문항, 약 2분 소요.</div>
+  </div>
+
+  <!-- 문항 -->
+  <div class="card" id="voteCard" style="display:none;">
+    <div class="ubadge">
+      <div class="avatar" id="ava"></div>
+      <div class="binfo">
+        <div class="bname" id="bname"></div>
+        <div class="bteam" id="bteam"></div>
+      </div>
+      <div class="bchange" onclick="doReset()">변경</div>
+    </div>
+    <div class="qbox">
+      <div class="qnum" id="qnum"></div>
+      <div class="qmain" id="qmain"></div>
+    </div>
+    <div class="slabel">아래 중 본인에게 가장 가까운 것</div>
+    <div class="opt-list" id="optList"></div>
+    <button class="sbtn" id="voteBtn" onclick="doVote()" disabled>응답 제출</button>
+    <div class="qnav" style="margin-top:1rem;">
+      <button class="nbtn" id="prevBtn" onclick="moveQ(-1)" disabled>← 이전</button>
+      <span class="qprog" id="qprog">1번 / 6번</span>
+      <button class="nbtn" id="nextBtn" onclick="moveQ(1)" disabled>다음 →</button>
+    </div>
+    <div class="mychbox" id="mychbox">
+      <div class="myclabel">나의 응답</div>
+      <div class="mycval" id="mycval"></div>
+    </div>
+    <div class="rbox" id="rbox">
+      <div class="rtitle">
+        <span>실시간 응답 현황</span>
+        <button class="rfbtn" onclick="loadResult()">↻ 새로고침</button>
+      </div>
+      <div id="bars"></div>
+    </div>
+  </div>
+
+  <!-- 문항 완료 -->
+  <div class="card" id="doneCard" style="display:none; text-align:center; padding:2rem 1.6rem;">
+    <div class="okcheck">✓</div>
+    <div class="oktitle" id="doneTitle"></div>
+    <div class="oksub" id="doneSub"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="nbtn" id="doneNext" onclick="goNext()" style="padding:11px 20px;">다음 문항 →</button>
+      <button class="nbtn" id="doneFinal" onclick="showFinal()" style="padding:11px 20px;display:none;">최종 결과 보기 →</button>
+    </div>
+  </div>
+
+  <!-- 최종 결과 -->
+  <div class="card" id="finalCard" style="display:none;">
+    <div class="ubadge">
+      <div class="avatar" id="fava"></div>
+      <div class="binfo">
+        <div class="bname" id="fname"></div>
+        <div class="bteam" id="fteam"></div>
+      </div>
+      <div class="bchange" onclick="doReset()">변경</div>
+    </div>
+    <div class="slabel" style="margin-bottom:0.6rem;text-align:center;">4사분면 위의 나</div>
+    <div class="quad-vis" id="quadVis">
+      <div class="quad-cell" id="qc-re"><div class="qcn">파괴적 공감</div><div class="qcd">Ruinous Empathy</div></div>
+      <div class="quad-cell" id="qc-rc"><div class="qcn">완전한 솔직함</div><div class="qcd">Radical Candor</div></div>
+      <div class="quad-cell" id="qc-mi"><div class="qcn">고의적 거짓</div><div class="qcd">Manipulative Insincerity</div></div>
+      <div class="quad-cell" id="qc-oa"><div class="qcn">불쾌한 공격</div><div class="qcd">Obnoxious Aggression</div></div>
+    </div>
+    <div class="result-info" id="resultInfo">
+      <div class="result-label" id="resultLabel"></div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-desc" id="resultDesc"></div>
+    </div>
+    <div class="slabel">사분면별 점수</div>
+    <div id="scoreBars" style="margin-bottom:1rem;"></div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.3);text-align:center;line-height:1.6;padding:0.8rem;background:rgba(255,255,255,0.03);border-radius:9px;">
+      이 결과는 시작점이지 결론이 아닙니다.<br>오늘 우리는 함께 이 풍경을 살펴봅니다.
+    </div>
+  </div>
+
+  <div style="display:flex;gap:1.5rem;justify-content:center;margin-top:1.6rem;">
+    <div class="alink" onclick="togPub()">전체 분포 보기 (참가자)</div>
+    <div class="alink" onclick="togAdmin()">진행자 대시보드</div>
+  </div>
+
+  <!-- 참가자 집계 -->
+  <div class="apanel" id="pubPanel">
+    <div class="acard">
+      <div class="aheader">
+        <div class="atitle">우리 그룹의 풍경</div>
+        <button class="rfbtn" onclick="loadPub()">↻ 새로고침</button>
+      </div>
+      <div id="pubView"><div class="empty">로딩 중...</div></div>
+    </div>
+  </div>
+
+  <!-- 관리자 -->
+  <div class="apanel" id="adminPanel">
+    <div class="acard">
+      <div class="aheader">
+        <div class="atitle">진행자 대시보드</div>
+        <button class="rfbtn" onclick="loadAdmin()" style="font-size:13px;">↻ 새로고침</button>
+      </div>
+      <div id="adminLock">
+        <div class="pwrow">
+          <input class="pwinput" id="pwin" type="password" placeholder="진행자 비밀번호" onkeydown="if(event.key==='Enter')chkPw()">
+          <button class="pwbtn" onclick="chkPw()">확인</button>
+        </div>
+        <div class="pwerr" id="pwerr">비밀번호가 틀렸습니다</div>
+      </div>
+      <div id="adminCon" style="display:none;">
+        <div class="tabrow">
+          <button class="tbtn act" id="tab-s" onclick="swTab('s')">사분면 분포</button>
+          <button class="tbtn" id="tab-q" onclick="swTab('q')">문항별 응답</button>
+          <button class="tbtn" id="tab-d" onclick="swTab('d')">개인별 상세</button>
+        </div>
+        <div id="sv"></div>
+        <div id="qv" style="display:none;"></div>
+        <div id="dv" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ============================================================
+// 설정 — 아래 두 줄을 본인 값으로 바꾸세요
+// ============================================================
+const SURL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';  // Apps Script 배포 후 URL
+const PWKEY = 'radical0519';                        // 진행자 비밀번호 (원하는 값으로)
+// ============================================================
+
+// 4사분면 정보
+const QUAD_INFO = {
+  RC: { name: '완전한 솔직함', en: 'Radical Candor', sub: 'IDEAL COMMUNICATOR',
+        desc: '개인적 관심(Care Personally)과 직접적 대립(Challenge Directly)의 균형이 잡힌 이상적인 소통 스타일입니다. 상대의 성장을 진심으로 바라며 명확히 문제를 지적해 주는 분이시네요.',
+        color: '#10b981', class: 'rc' },
+  OA: { name: '불쾌한 공격', en: 'Obnoxious Aggression', sub: 'FACT BOMBER',
+        desc: '직설적인 것은 좋으나 인간적 배려가 누락되어 공격으로 느껴질 수 있습니다. 피드백 전에 \'당신을 돕고 싶다\'는 메시지를 먼저 전하는 노력이 필요합니다.',
+        color: '#3b82f6', class: 'oa' },
+  RE: { name: '파괴적 공감', en: 'Ruinous Empathy', sub: 'NICE PERSON SYNDROME',
+        desc: '갈등을 피하느라 상대에게 정말 필요한 피드백을 회피하고 있습니다. 상처 주지 않으려던 행동이 결국 상대의 성장 기회를 빼앗을 수 있음을 기억하세요. 한국 조직에서 가장 흔한 함정입니다.',
+        color: '#ef4444', class: 're' },
+  MI: { name: '고의적 거짓', en: 'Manipulative Insincerity', sub: 'PASSIVE AGGRESSIVE',
+        desc: '면전에서는 대립을 피하고 뒤에서 험담하거나 정치를 유발할 가능성이 있습니다. 두려움을 버리고 정직하고 투명하게 대화하는 훈련이 필요합니다.',
+        color: '#fbbf24', class: 'mi' }
+};
+const QUAD_KO = { RC: '완전한 솔직함', OA: '불쾌한 공격', RE: '파괴적 공감', MI: '고의적 거짓' };
+const QUAD_COLOR = { RC: 'rgba(16,185,129,0.6)', OA: 'rgba(59,130,246,0.6)', RE: 'rgba(239,68,68,0.6)', MI: 'rgba(251,191,36,0.6)' };
+
+// 문항 데이터 (옵션은 매번 셔플)
+const QS = [
+  { n:'1', lb:'피드백 스타일',
+    q:'직장에서 피드백을 줄 때 어떤 방식을 선호하시나요?',
+    opts:[
+      { t:'정직하고 직설적으로 말하는 데 집중합니다.', type:'OA' },
+      { t:'배려와 이해를 표현하지만, 제대로 안 되는 부분도 명확히 짚습니다.', type:'RC' },
+      { t:'상대의 감정을 위해 비판을 모호하게 하거나 부드럽게 완화합니다.', type:'RE' },
+      { t:'개인적 이익이나 정치적 목적을 위해 가식적인 피드백을 합니다.', type:'MI' }
+    ]},
+  { n:'2', lb:'동료의 개인 위기',
+    q:'동료가 개인사로 힘들어하며 업무 성과가 떨어질 때 어떻게 대응하시나요?',
+    opts:[
+      { t:'제가 도울 수 있는 일이 무엇인지 묻고 공감합니다.', type:'RC' },
+      { t:'개인 사정이 성과 저하의 핑계가 될 수 없다고 단호하게 말합니다.', type:'OA' },
+      { t:'동료의 커리어가 망가지더라도 무조건 쉬라고 배려합니다.', type:'RE' },
+      { t:'앞에선 침묵하고 뒤에서 상사에게 저 사람 때문에 힘들다고 불평합니다.', type:'MI' }
+    ]},
+  { n:'3', lb:'저성과 팀원',
+    q:'팀원이 지속적으로 성과를 내지 못하고 마감을 놓칠 때 어떻게 하시나요?',
+    opts:[
+      { t:'상태를 살피면서 마감 준수 문제에 대해 명확하게 짚고 넘어갑니다.', type:'RC' },
+      { t:'마감은 제안이 아니라며, 기한을 못 맞춘다면 다른 사람을 찾겠다고 합니다.', type:'OA' },
+      { t:'상처를 주지 않기 위해 마감은 신경 쓰지 않아도 된다고 거짓 안심을 시킵니다.', type:'RE' },
+      { t:'다들 당신 성과 문제로 얘기 중이라며 주변 평판을 이용해 압박합니다.', type:'MI' }
+    ]},
+  { n:'4', lb:'상사와의 이견',
+    q:'회의 중 상사의 결정에 동의하지 않을 때 당신의 접근 방식은?',
+    opts:[
+      { t:'결정을 존중하되 제 다른 시각을 공유해도 될지 정중히 묻습니다.', type:'RC' },
+      { t:'우리의 일하는 방식을 전혀 모르는 실수라며 면전에서 무안을 줍니다.', type:'OA' },
+      { t:'상사니까 무조건 지지하겠다며 침묵하거나 영혼 없이 동조합니다.', type:'RE' },
+      { t:'앞에선 전적으로 동의한다고 아부하고, 뒤에서 상사가 무능하다고 욕합니다.', type:'MI' }
+    ]},
+  { n:'5', lb:'어설픈 아이디어',
+    q:'동료가 다소 어설프고 깊이 고민하지 않은 아이디어를 냈을 때의 반응은?',
+    opts:[
+      { t:'아이디어에 대한 기대는 인정하되, 보완해야 할 점을 명확히 말해줍니다.', type:'RC' },
+      { t:'아이디어가 형편없고 전혀 진지하게 고민하지 않은 게 티가 난다고 지적합니다.', type:'OA' },
+      { t:'사람이 참 좋으니 됐다고 하며 좋은 게 좋은 거라는 식으로 넘어갑니다.', type:'RE' },
+      { t:'환상적인 아이디어라고 극찬한 뒤 나중에 다른 동료들과 비웃습니다.', type:'MI' }
+    ]},
+  { n:'6', lb:'나에 대한 피드백',
+    q:'본인의 소통 방식이 가끔 거칠다는 피드백을 팀원에게 받았을 때 반응은?',
+    opts:[
+      { t:'피드백에 감사하며, 고치기 위해 구체적으로 어떤 점이 그랬는지 묻습니다.', type:'RC' },
+      { t:'내 직설적인 방식을 감당하지 못하는 거라면 본인이 너무 예민한 거라 합니다.', type:'OA' },
+      { t:'진심으로 미안해하며 앞으로 그 팀원에겐 절대 비판을 하지 않겠다고 결심합니다.', type:'RE' },
+      { t:'앞에선 고맙다고 수용하는 척하고 뒤에서 저 사람 예민해서 같이 일 못 하겠다고 험담합니다.', type:'MI' }
+    ]}
+];
+
+// HTML 이스케이프
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Fisher-Yates 셔플
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// 상태
+let cQ = 0, pickedType = null, pickedText = null;
+let user = JSON.parse(localStorage.getItem('rc_user') || 'null');
+let lVotes = JSON.parse(localStorage.getItem('rc_v1') || '[]');
+let teamPick = null;
+let shuffledOpts = {};  // 문항별 셔플된 옵션 저장 (재진입 시 일관성)
+
+function load(v) { document.getElementById('loader').style.display = v ? 'flex' : 'none'; }
+async function post(d) { try { await fetch(SURL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}); } catch(e) {} }
+async function get() { try { const r = await fetch(SURL + '?t=' + Date.now()); return await r.json(); } catch(e) { return null; } }
+
+function hideAll() { ['loginCard','voteCard','doneCard','finalCard'].forEach(id => document.getElementById(id).style.display = 'none'); }
+
+window.addEventListener('load', () => { if (user) showVote(); initGlobe(); });
+
+// 로그인
+function pickTeam(t) {
+  teamPick = t;
+  ['t1','t2'].forEach(id => document.getElementById(id).className = 'team-btn');
+  document.getElementById(t === 'SOUL' ? 't1' : 't2').className = 'team-btn sel';
+  chkStart();
+}
+function chkStart() {
+  const n = document.getElementById('nameIn').value.trim();
+  document.getElementById('startBtn').disabled = !(n && teamPick);
+}
+function doStart() {
+  const name = document.getElementById('nameIn').value.trim();
+  if (!name || !teamPick) return;
+  user = { name, team: teamPick };
+  localStorage.setItem('rc_user', JSON.stringify(user));
+  // 옵션 미리 셔플
+  shuffledOpts = {};
+  QS.forEach(q => shuffledOpts[q.n] = shuffle(q.opts));
+  localStorage.setItem('rc_shuf', JSON.stringify(shuffledOpts));
+  showVote();
+}
+function doReset() {
+  user = null;
+  localStorage.removeItem('rc_user');
+  localStorage.removeItem('rc_v1');
+  localStorage.removeItem('rc_shuf');
+  lVotes = [];
+  shuffledOpts = {};
+  cQ = 0;
+  pickedType = null;
+  pickedText = null;
+  teamPick = null;
+  ['t1','t2'].forEach(id => document.getElementById(id).className = 'team-btn');
+  document.getElementById('nameIn').value = '';
+  document.getElementById('startBtn').disabled = true;
+  hideAll();
+  document.getElementById('loginCard').style.display = 'block';
+}
+
+// 투표 화면
+function showVote() {
+  hideAll();
+  // 저장된 셔플 복원
+  const savedShuf = localStorage.getItem('rc_shuf');
+  if (savedShuf && Object.keys(shuffledOpts).length === 0) {
+    shuffledOpts = JSON.parse(savedShuf);
+  }
+  if (Object.keys(shuffledOpts).length === 0) {
+    QS.forEach(q => shuffledOpts[q.n] = shuffle(q.opts));
+    localStorage.setItem('rc_shuf', JSON.stringify(shuffledOpts));
+  }
+  const allDone = QS.every(q => lVotes.find(v => v.n === q.n && v.name === user.name));
+  if (allDone) { showFinal(); return; }
+  const first = QS.findIndex(q => !lVotes.find(v => v.n === q.n && v.name === user.name));
+  if (first >= 0) cQ = first;
+  document.getElementById('voteCard').style.display = 'block';
+  document.getElementById('ava').textContent = user.name.slice(0,1);
+  document.getElementById('bname').textContent = user.name;
+  document.getElementById('bteam').textContent = user.team + '팀 · 상승 리더십 스터디';
+  renderQ();
+}
+
+function renderQ() {
+  const q = QS[cQ];
+  document.getElementById('qnum').textContent = q.n + '번 — ' + q.lb;
+  document.getElementById('qmain').textContent = q.q;
+  document.getElementById('qprog').textContent = q.n + '번 / ' + QS.length + '번';
+  const curDone = !!lVotes.find(v => v.n === q.n && v.name === user.name);
+  document.getElementById('prevBtn').disabled = cQ === 0;
+  document.getElementById('nextBtn').disabled = cQ === QS.length-1 || !curDone;
+  const done = lVotes.find(v => v.n === q.n && v.name === user.name);
+  const opts = shuffledOpts[q.n] || q.opts;
+  const labels = ['A','B','C','D'];
+  pickedType = null; pickedText = null;
+  document.getElementById('optList').innerHTML = opts.map((o, i) => {
+    const sel = done && done.choiceType === o.type ? ' sel' : '';
+    const dis = done ? ' disabled' : '';
+    return '<button class="opt-btn'+sel+'" id="opt'+i+'"'+dis+' onclick="pickOpt(\''+o.type+'\','+i+', '+JSON.stringify(o.t).replace(/"/g,'&quot;')+')">' +
+      '<div class="opt-pill">'+labels[i]+'</div>' +
+      '<div class="opt-text">'+escHtml(o.t)+'</div>' +
+      '</button>';
+  }).join('');
+  document.getElementById('voteBtn').disabled = true;
+  document.getElementById('voteBtn').style.display = done ? 'none' : 'block';
+  document.getElementById('mychbox').style.display = 'none';
+  document.getElementById('rbox').style.display = 'none';
+  if (done) {
+    document.getElementById('mychbox').style.display = 'block';
+    document.getElementById('mycval').textContent = done.choiceText + ' (' + QUAD_KO[done.choiceType] + ')';
+    document.getElementById('prevBtn').disabled = cQ === 0;
+    document.getElementById('nextBtn').disabled = cQ === QS.length - 1;
+    loadResult();
+  }
+}
+
+function pickOpt(type, idx, text) {
+  pickedType = type;
+  pickedText = text;
+  document.querySelectorAll('.opt-btn').forEach((el, i) => {
+    el.className = 'opt-btn' + (i === idx ? ' sel' : '');
+  });
+  document.getElementById('voteBtn').disabled = false;
+}
+
+function moveQ(d) { cQ = Math.max(0, Math.min(QS.length-1, cQ+d)); renderQ(); }
+
+async function doVote() {
+  const q = QS[cQ];
+  if (!pickedType) return;
+  if (lVotes.find(v => v.n === q.n && v.name === user.name)) return;
+  const data = {
+    type: 'vote',
+    time: new Date().toLocaleString('ko-KR'),
+    name: user.name,
+    team: user.team,
+    qNum: q.n,
+    qLabel: q.lb,
+    choiceType: pickedType,
+    choiceText: pickedText
+  };
+  lVotes.push({ n: q.n, name: user.name, choiceType: pickedType, choiceText: pickedText });
+  localStorage.setItem('rc_v1', JSON.stringify(lVotes));
+  load(true); await post(data); load(false);
+  const allDone = QS.every(q2 => lVotes.find(v => v.n === q2.n && v.name === user.name));
+  if (allDone) { showFinal(); return; }
+  hideAll();
+  document.getElementById('doneCard').style.display = 'block';
+  document.getElementById('doneTitle').textContent = user.name + '님 · ' + q.n + '번 완료';
+  document.getElementById('doneSub').textContent = '선택: ' + QUAD_KO[pickedType];
+  document.getElementById('doneNext').style.display = cQ < QS.length-1 ? 'inline-block' : 'none';
+  document.getElementById('doneFinal').style.display = 'none';
+}
+
+function goNext() {
+  if (cQ < QS.length-1) { cQ++; showVote(); }
+}
+
+async function loadResult() {
+  const q = QS[cQ];
+  document.getElementById('rbox').style.display = 'block';
+  const rows = await get();
+  if (!rows) return;
+  const vs = rows.filter(r => String(r[0])==='vote' && String(r[4])===String(q.n));
+  const cnt = { RC:0, OA:0, RE:0, MI:0 };
+  vs.forEach(v => { if (cnt[v[6]] !== undefined) cnt[v[6]]++; });
+  const total = vs.length;
+  let html = '';
+  ['RC','OA','RE','MI'].forEach(t => {
+    const p = total ? Math.round(cnt[t]/total*100) : 0;
+    html += '<div class="barrow">' +
+      '<span class="barlbl">'+QUAD_KO[t]+'</span>' +
+      '<div class="bartrack"><div class="barfill" style="width:'+p+'%;background:'+QUAD_COLOR[t]+';"></div></div>' +
+      '<span class="barpct">'+p+'% ('+cnt[t]+')</span>' +
+      '</div>';
+  });
+  document.getElementById('bars').innerHTML = html;
+}
+
+// 최종 결과
+function calcScores() {
+  const myVotes = lVotes.filter(v => v.name === user.name);
+  const sc = { RC:0, OA:0, RE:0, MI:0 };
+  myVotes.forEach(v => { if (sc[v.choiceType] !== undefined) sc[v.choiceType]++; });
+  return sc;
+}
+
+function getTopType(sc) {
+  let top = 'RC', topVal = -1;
+  ['RC','OA','RE','MI'].forEach(t => {
+    if (sc[t] > topVal) { topVal = sc[t]; top = t; }
+  });
+  return top;
+}
+
+function showFinal() {
+  hideAll();
+  document.getElementById('finalCard').style.display = 'block';
+  document.getElementById('fava').textContent = user.name.slice(0,1);
+  document.getElementById('fname').textContent = user.name;
+  document.getElementById('fteam').textContent = user.team + '팀 · 상승 리더십 스터디';
+  const sc = calcScores();
+  const top = getTopType(sc);
+  // 사분면 시각화
+  ['rc','oa','re','mi'].forEach(t => {
+    const el = document.getElementById('qc-' + t);
+    el.classList.remove('act-rc','act-oa','act-re','act-mi');
+  });
+  document.getElementById('qc-' + top.toLowerCase()).classList.add('act-' + top.toLowerCase());
+  // 결과 정보
+  const info = QUAD_INFO[top];
+  const ri = document.getElementById('resultInfo');
+  ri.className = 'result-info r-' + info.class;
+  document.getElementById('resultLabel').textContent = info.sub;
+  document.getElementById('resultTitle').textContent = info.name + ' · ' + info.en;
+  document.getElementById('resultDesc').textContent = info.desc;
+  // 점수 바
+  let bh = '';
+  ['RC','OA','RE','MI'].forEach(t => {
+    const p = Math.round(sc[t]/QS.length*100);
+    bh += '<div class="score-bar">' +
+      '<span class="score-bar-lbl">'+QUAD_KO[t]+'</span>' +
+      '<div class="score-bar-track"><div class="score-bar-fill" style="width:'+p+'%;background:'+QUAD_COLOR[t]+';"></div></div>' +
+      '<span class="score-bar-val">'+sc[t]+'/'+QS.length+'</span>' +
+      '</div>';
+  });
+  document.getElementById('scoreBars').innerHTML = bh;
+  // 결과 저장 (서버에 한 번 더, 집계용)
+  const data = {
+    type: 'result',
+    time: new Date().toLocaleString('ko-KR'),
+    name: user.name,
+    team: user.team,
+    topType: top,
+    scoreRC: sc.RC, scoreOA: sc.OA, scoreRE: sc.RE, scoreMI: sc.MI
+  };
+  post(data);
+}
+
+// 참가자 집계
+function togPub() { const p=document.getElementById('pubPanel'); const h=p.style.display==='none'||p.style.display===''; p.style.display=h?'block':'none'; if(h) loadPub(); }
+function togAdmin() { const p=document.getElementById('adminPanel'); p.style.display=(p.style.display==='none'||p.style.display==='')?'block':'none'; }
+function chkPw() {
+  if (document.getElementById('pwin').value === PWKEY) {
+    document.getElementById('adminLock').style.display='none';
+    document.getElementById('adminCon').style.display='block';
+    loadAdmin();
+  } else { document.getElementById('pwerr').style.display='block'; }
+}
+function swTab(t) {
+  ['s','q','d'].forEach(x => { document.getElementById('tab-'+x).className='tbtn'+(t===x?' act':''); });
+  document.getElementById('sv').style.display=t==='s'?'block':'none';
+  document.getElementById('qv').style.display=t==='q'?'block':'none';
+  document.getElementById('dv').style.display=t==='d'?'block':'none';
+}
+
+async function loadPub() {
+  document.getElementById('pubView').innerHTML = '<div class="empty">불러오는 중...</div>';
+  const rows = await get();
+  if (!rows) { document.getElementById('pubView').innerHTML='<div class="empty">데이터를 불러올 수 없습니다</div>'; return; }
+  const results = rows.filter(r => String(r[0])==='result');
+  if (!results.length) { document.getElementById('pubView').innerHTML='<div class="empty">아직 완료된 응답이 없습니다</div>'; return; }
+  const cnt = { RC:0, OA:0, RE:0, MI:0 };
+  results.forEach(r => { if (cnt[r[4]] !== undefined) cnt[r[4]]++; });
+  const total = results.length;
+  let html = '<div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:1rem;text-align:center;">총 '+total+'명 완료</div>';
+  html += '<div class="quad-vis" style="margin-bottom:1.5rem;">';
+  ['re','rc','mi','oa'].forEach(t => {
+    const T = t.toUpperCase();
+    const c = cnt[T];
+    const p = total ? Math.round(c/total*100) : 0;
+    html += '<div class="quad-cell '+(c>0?'act-'+t:'')+'">' +
+      '<div class="qcn">'+QUAD_INFO[T].name+'</div>' +
+      '<div class="qcd" style="font-size:13px;margin-top:6px;font-weight:600;">'+c+'명 ('+p+'%)</div>' +
+      '</div>';
+  });
+  html += '</div>';
+  document.getElementById('pubView').innerHTML = html;
+}
+
+async function loadAdmin() {
+  load(true);
+  const rows = await get();
+  load(false);
+  if (!rows) { document.getElementById('sv').innerHTML='<div class="empty">데이터를 불러올 수 없습니다</div>'; return; }
+  const votes = rows.filter(r=>String(r[0])==='vote');
+  const results = rows.filter(r=>String(r[0])==='result');
+
+  // 사분면 분포
+  const cnt = { RC:0, OA:0, RE:0, MI:0 };
+  results.forEach(r => { if (cnt[r[4]] !== undefined) cnt[r[4]]++; });
+  const total = results.length;
+  let sh = '<div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:1rem;">완료한 응답자: '+total+'명</div>';
+  sh += '<div class="quad-vis" style="margin-bottom:1.5rem;">';
+  ['re','rc','mi','oa'].forEach(t => {
+    const T = t.toUpperCase();
+    const c = cnt[T];
+    const p = total ? Math.round(c/total*100) : 0;
+    sh += '<div class="quad-cell '+(c>0?'act-'+t:'')+'">' +
+      '<div class="qcn">'+QUAD_INFO[T].name+'</div>' +
+      '<div class="qcd" style="font-size:13px;margin-top:6px;font-weight:600;">'+c+'명 ('+p+'%)</div>' +
+      '</div>';
+  });
+  sh += '</div>';
+  // 누가 어디로
+  if (total > 0) {
+    sh += '<div class="slabel" style="margin-bottom:0.6rem;">사분면별 인원</div>';
+    ['RC','OA','RE','MI'].forEach(t => {
+      const ps = results.filter(r => r[4] === t);
+      if (!ps.length) return;
+      sh += '<div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:9px;margin-bottom:6px;">';
+      sh += '<div style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:4px;">'+QUAD_KO[t]+' ('+ps.length+'명)</div>';
+      sh += '<div style="font-size:13px;color:rgba(255,255,255,0.85);">';
+      sh += ps.map(p => '<span class="badge b-'+t.toLowerCase()+'" style="margin-right:5px;margin-bottom:3px;display:inline-block;">'+escHtml(p[2])+' ('+escHtml(p[3])+')</span>').join('');
+      sh += '</div></div>';
+    });
+  }
+  document.getElementById('sv').innerHTML = sh;
+
+  // 문항별 응답
+  let qh = '';
+  QS.forEach(q => {
+    const qv = votes.filter(v => String(v[4])===String(q.n));
+    if (!qv.length) { return; }
+    const c = { RC:0, OA:0, RE:0, MI:0 };
+    qv.forEach(v => { if (c[v[6]] !== undefined) c[v[6]]++; });
+    qh += '<div class="aggsec">';
+    qh += '<div class="agg-q-head"><span class="agg-q-num">'+q.n+'번</span>';
+    qh += '<span class="agg-q-lbl">'+q.lb+'</span>';
+    qh += '<span class="agg-q-cnt">'+qv.length+'명 응답</span></div>';
+    ['RC','OA','RE','MI'].forEach(t => {
+      const p = qv.length ? Math.round(c[t]/qv.length*100) : 0;
+      qh += '<div class="barrow" style="margin-left:46px;">';
+      qh += '<span class="barlbl">'+QUAD_KO[t]+'</span>';
+      qh += '<div class="bartrack"><div class="barfill" style="width:'+p+'%;background:'+QUAD_COLOR[t]+';"></div></div>';
+      qh += '<span class="barpct">'+p+'% ('+c[t]+')</span>';
+      qh += '</div>';
+    });
+    qh += '</div>';
+  });
+  document.getElementById('qv').innerHTML = qh || '<div class="empty">아직 응답이 없습니다</div>';
+
+  // 개인별 상세
+  const sv = [...votes].sort((a,b)=>{
+    const na=String(a[2]||''),nb=String(b[2]||'');
+    if(na<nb)return -1; if(na>nb)return 1;
+    return Number(a[4]||0)-Number(b[4]||0);
+  });
+  let dh = '<table class="dtable"><thead><tr><th>이름</th><th>팀</th><th>문항</th><th>응답</th><th>시간</th></tr></thead><tbody>';
+  sv.forEach(v => {
+    const t = String(v[6]||'').toLowerCase();
+    const bc = 'b-' + t;
+    dh += '<tr><td>'+escHtml(v[2])+'</td><td><span class="cpill">'+escHtml(v[3])+'</span></td><td>'+v[4]+'번 '+escHtml(v[5])+'</td>';
+    dh += '<td><span class="badge '+bc+'">'+QUAD_KO[v[6]]+'</span><div style="font-size:11px;color:rgba(255,255,255,0.45);margin-top:3px;">'+escHtml(v[7])+'</div></td>';
+    dh += '<td style="font-size:11px;color:rgba(255,255,255,0.26);">'+escHtml(v[1])+'</td></tr>';
+  });
+  dh += '</tbody></table>';
+  document.getElementById('dv').innerHTML = dh || '<div class="empty">아직 응답이 없습니다</div>';
+}
+
+// 지구본
+function initGlobe() {
+  const cv = document.getElementById('gc');
+  const re = new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  re.setPixelRatio(window.devicePixelRatio); re.setClearColor(0x0a0e1a,1);
+  const sc = new THREE.Scene(), ca = new THREE.PerspectiveCamera(45,1,0.1,1000);
+  ca.position.z = 2.8;
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(1,64,64), new THREE.MeshPhongMaterial({color:0x0d3a6e,transparent:true,opacity:0.85,shininess:60})));
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.01,24,24), new THREE.MeshBasicMaterial({color:0x1a6abf,wireframe:true,transparent:true,opacity:0.1})));
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.08,32,32), new THREE.MeshBasicMaterial({color:0x1a5abf,transparent:true,opacity:0.05,side:THREE.BackSide})));
+  const dg = new THREE.BufferGeometry(), dp = [];
+  for (let i = 0; i < 800; i++) { const phi = Math.acos(-1+2*i/800), th = Math.sqrt(800*Math.PI)*phi; dp.push(1.015*Math.sin(phi)*Math.cos(th), 1.015*Math.sin(phi)*Math.sin(th), 1.015*Math.cos(phi)); }
+  dg.setAttribute('position', new THREE.Float32BufferAttribute(dp,3));
+  sc.add(new THREE.Points(dg, new THREE.PointsMaterial({color:0x4da6ff,size:0.016,transparent:true,opacity:0.65})));
+  sc.add(Object.assign(new THREE.DirectionalLight(0x4488ff,1.2), {position: new THREE.Vector3(5,3,5)}));
+  sc.add(new THREE.AmbientLight(0x112244,2));
+  sc.add(Object.assign(new THREE.PointLight(0x0066ff,0.8), {position: new THREE.Vector3(-3,-2,-3)}));
+  function rsz() { re.setSize(window.innerWidth,window.innerHeight); ca.aspect = window.innerWidth/window.innerHeight; ca.updateProjectionMatrix(); }
+  rsz(); window.addEventListener('resize', rsz);
+  (function anim() { requestAnimationFrame(anim); sc.children.forEach(c => { if (c.isMesh || c.isPoints) c.rotation.y += 0.0018; }); re.render(sc,ca); })();
+}
+</script>
+</body>
+</html>
